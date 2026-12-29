@@ -5,6 +5,7 @@
 - Setting up UI components for headless inventory systems
 - Creating and managing widget hierarchies
 - Implementing event-driven UI updates
+- [Separating inventory screen events from player input mode changes](#screen-events-and-player-input)
 - Building notification and feedback systems
 - Managing category filtering and item selection
 - Handling grid slot persistence and layout
@@ -13,21 +14,10 @@
 
 ## Quick Start
 
-```cpp
-// Add UI component to actor (alongside inventory component)
-UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Inventory")
-TObjectPtr<class UMounteaInventoryUIComponent> InventoryUIComponent;
-
-// Create main UI
-bool Success = InventoryUIComponent->Execute_CreateMainUIWrapper(InventoryUIComponent);
-
-// Optionally handle selection events
-InventoryUIComponent->OnItemSelected.AddDynamic(this, &AMyActor::OnItemSelected);
-InventoryUIComponent->OnCategorySelected.AddDynamic(this, &AMyActor::OnCategorySelected);
-```
-
-!!! tip "Result"
-    Complete UI management layer that automatically creates, updates, and synchronizes inventory interfaces with underlying data changes.
+1. Add the **Inventory UI Component** alongside the player's **Inventory Component**.
+2. [Create the wrapper and bind the local player](UIInput.md#bind-the-local-player) once. The wrapper can display other UI while Inventory is closed.
+3. When the player opens Inventory, call **Inventory UI Manager - Create Inventory Widget** on the Inventory UI Component. Use the [screen events](#screen-events-and-player-input) to connect the screen to the wrapper.
+4. To close Inventory, call **Inventory UI Manager - Remove Inventory Widget**. Let the Shared HUD event tell the player whether another interactive screen is still open.
 
 ## Core Concepts
 
@@ -132,6 +122,9 @@ void UMounteaInventoryUIComponent::BeginPlay()
     UI components only activate on clients that can display cosmetic events. Dedicated servers skip UI creation entirely.
 
 ## Widget Management
+
+!!! note "Projects using the Shared HUD"
+    The C++ examples below show an older design where the component owned the wrapper. In V3 the Shared HUD owns it. Use **Inventory UI Manager - Get Inventory Widget** to retrieve the inventory screen and **Inventory UI Manager - Remove Inventory Widget** to close it. Keep the wrapper available for standalone modals.
 
 ### Main UI Creation
 
@@ -251,6 +244,19 @@ void UMounteaInventoryUIComponent::RemoveMainUIWrapper_Implementation()
 
 !!! note "Widget Lifecycle"
     Widgets are created from configuration classes, initialized with the UI component reference, and cleaned up through interface calls to ensure proper resource management.
+
+## Screen events and player input
+
+**Inventory UI - On UI Screen Opened** and **Inventory UI - On UI Screen Closed** describe the inventory screen. They are useful for showing and hiding that screen in the wrapper. A loot window can open while Inventory is closed, so neither event tells you whether the player needs UI input across the whole HUD.
+
+When updating an existing Player Blueprint, split the work between two handlers.
+
+- **Screen events** keep the commands that display or dismiss the screen. For example, the open handler can use **Get Wrapper Widget** followed by **Process Widget Command** with `OpenInventoryWidget`. Check which commands the component already sends before adding any. **Remove Inventory Widget** already sends `CloseInventoryWidget` when the wrapper is available.
+- **The player's shared handler** uses **Is Active** from **Bind On Active Widget State Changed** and its event to decide when to change input mode and cursor visibility.
+
+In V3 the wrapper registers the inventory state when it mounts the screen and removes that state when the screen closes. If a modal remains open, the HUD stays active.
+
+See [UI Input and the Shared HUD](UIInput.md) for the binding steps and an example with a child window.
 
 ## Event-Driven Updates
 
@@ -842,8 +848,7 @@ void CleanupUIResources()
 ### Common Issues
 
 !!! warning "Widget Not Creating"
-    **Problem**: CreateMainUIWrapper returns false  
-    **Solution**: Check config validity, widget class interfaces, and player controller availability
+    Check that the local player has a wrapper and that **Inventory Widget Class** in the Inventory UI Config implements the inventory widget interface. **Get Wrapper Widget** and **Inventory UI Manager - Get Inventory Widget** let you check the two widgets separately.
 
 !!! warning "Events Not Updating UI"
     **Problem**: Inventory changes don't reflect in UI  
@@ -932,9 +937,6 @@ public:
     {
         Super::BeginPlay();
         
-        // Create UI after components are initialized
-        InventoryUIComponent->Execute_CreateMainUIWrapper(InventoryUIComponent);
-        
         // Bind to selection events
         InventoryUIComponent->OnItemSelected.AddDynamic(this, &AInventoryActor::OnItemSelected);
         InventoryUIComponent->OnCategorySelected.AddDynamic(this, &AInventoryActor::OnCategorySelected);
@@ -964,4 +966,4 @@ public:
 
 - **[Equipment System](../EquipmentSystem/EquipmentSystem.md):** Equip and manage worn items with dedicated UI
 - **[Trading System](../TradingSystem/TBD.md):** Create player-to-player exchange interfaces
-- **[Inventory UI](../UserInterface/TBD.md):** Build specialized inventory UI components
+- [UI Input and the Shared HUD](UIInput.md) shows how the wrapper routes input to screens and modals.

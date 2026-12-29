@@ -97,6 +97,7 @@ nav:
             - Overview:  AdvancedInventoryEquipmentSystem/CraftingSystem/TBD.md
         - User Interface:
             - Overview: AdvancedInventoryEquipmentSystem/UserInterface/UserInterface.md
+            - UI Input and the Shared HUD: AdvancedInventoryEquipmentSystem/UserInterface/UIInput.md
             - Inventory UI Component: AdvancedInventoryEquipmentSystem/UserInterface/InventoryUIComponent.md
             - Grid System: AdvancedInventoryEquipmentSystem/UserInterface/GridSystem.md
             - Item Widgets: AdvancedInventoryEquipmentSystem/UserInterface/ItemWidgets.md

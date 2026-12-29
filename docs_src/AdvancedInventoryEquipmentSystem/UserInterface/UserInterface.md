@@ -1,26 +1,32 @@
 # User Interface Overview
 
-Widget framework for inventory interfaces with comprehensive widget hierarchies and theming.
+The local player's Shared HUD owns a wrapper that hosts screens and modal windows. The wrapper tracks which screens are open and routes player input to the appropriate widget.
+
+## Player input
+
+An inventory screen, a crafting screen and a standalone loot window can all need player input. Bind the Player Controller or Pawn to **On Active Widget State Changed** once. The player can then switch input mode when the first interactive screen opens and restore it when the last one closes.
+
+Follow [UI Input and the Shared HUD](UIInput.md) to configure interactive states, wire the Blueprint event and trace a key press through a loot window and its quantity slider.
 
 ## Core Widget Interfaces
 
 ### Base Widgets
 
 - **`IMounteaAdvancedBaseInventoryWidgetInterface`** - Parent-child relationships
-- **`IMounteaInventoryGenericWidgetInterface`** - Command processing, theming
-- **`IMounteaInventorySystemBaseWidgetInterface`** - Main system wrapper
+- **`IMounteaInventoryGenericWidgetInterface`** - Widget commands, input and theming
+- **`IMounteaInventorySystemWrapperWidgetInterface`** - Shared screen and modal host
 - **`UMounteaAdvancedInventoryBaseWidget`** - Base implementation class
 
 ### Specialized Interfaces
 
 - **`IMounteaAdvancedInventoryWidgetInterface`** - Main inventory display
-- **`IMounteaAdvancedInventoryUIInterface`** - UI management operations
+- **`IMounteaAdvancedInventoryUIManagerInterface`** - Inventory screen management
 
 ## Widget Hierarchy
 
 ```text
 UMounteaAdvancedInventoryBaseWidget (Base Class)
-├── System Wrapper (IMounteaInventorySystemBaseWidgetInterface)
+├── System Wrapper (IMounteaInventorySystemWrapperWidgetInterface)
 ├── Inventory Widget (IMounteaAdvancedInventoryWidgetInterface)
 ├── Categories Wrapper (IMounteaAdvancedInventoryCategoriesWrapperWidgetInterface)
 │   └── Category Widget (IMounteaAdvancedInventoryCategoryWidgetInterface)

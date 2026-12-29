@@ -462,8 +462,9 @@ FFastArraySerializer
 UUserWidget
 │
 ├─ Inventory UI Hierarchy
-│  ├─ UInventoryWrapperWidget (IInventorySystemBaseWidgetInterface)
-│  │  └─ Contains: UInventoryWidget
+│  ├─ WBP_V3_Wrapper (IMounteaInventorySystemWrapperWidgetInterface)
+│  │  ├─ Inventory screen
+│  │  └─ Root modal → Optional child modal
 │  │
 │  ├─ UInventoryWidget (IInventoryWidgetInterface)
 │  │  ├─ Contains: UItemGridWidget
@@ -558,7 +559,7 @@ UInterface (Unreal Base)
 │  └─ Notification processing
 │
 └─ Widget Interfaces (multiple for each widget type)
-   ├─ IMounteaInventorySystemBaseWidgetInterface
+   ├─ IMounteaInventorySystemWrapperWidgetInterface
    ├─ IMounteaInventoryWidgetInterface
    ├─ IMounteaInventoryItemSlotWidgetInterface
    ├─ IMounteaInventoryItemWidgetInterface
@@ -1001,19 +1002,15 @@ Player → Opens Loot/Vendor Interface
 
 ### 5.3 Widget Interfaces
 
-#### IMounteaInventorySystemBaseWidgetInterface
+#### IMounteaInventorySystemWrapperWidgetInterface
 
-**Purpose:** Top-level UI wrapper
+The wrapper hosts the local player's screens and modal windows. In V3, `WBP_V3_Wrapper` mounts and removes child widgets, coordinates panel visibility and routes input to the appropriate widget.
 
-**Implementers:** UInventoryWrapperWidget
+1. The wrapper reports open screens to the Shared HUD using widget state tags.
+2. The Shared HUD checks those tags against **Interactive Widget States** in Global UI Config.
+3. The bound Player Controller or Pawn receives a boolean when the first interactive screen opens or the last one closes. The player decides how to change input mode and cursor visibility.
 
-**Responsibilities:**
-
-- Initialize all child widgets
-- Handle widget lifecycle
-- Manage input mode
-- Toggle visibility
-- Coordinate multiple panels
+See [what happens when windows overlap](../UserInterface/UIInput.md#what-happens-when-windows-overlap) for an example with Inventory, Loot and a quantity slider.
 
 ---
 
