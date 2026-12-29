@@ -31,6 +31,7 @@ Advanced equipment management featuring:
 Complete widget framework with:
 
 - [UI Overview](UserInterface/UserInterface.md) - Widget interfaces and base classes
+- [UI Input and the Shared HUD](UserInterface/UIInput.md) - Switch input mode and route actions to screens, modals and child windows
 - [Inventory UI](UserInterface/InventoryUIComponent.md) - Main inventory interface components
 - [Grid System](UserInterface/GridSystem.md) - 2D spatial inventory layouts
 - [Item Widgets](UserInterface/ItemWidgets.md) - Individual item presentation
@@ -494,8 +495,9 @@ FFastArraySerializer
 UUserWidget
 │
 ├─ Inventory UI Hierarchy
-│  ├─ UInventoryWrapperWidget (IInventorySystemBaseWidgetInterface)
-│  │  └─ Contains: UInventoryWidget
+│  ├─ WBP_V3_Wrapper (IMounteaInventorySystemWrapperWidgetInterface)
+│  │  ├─ Inventory screen
+│  │  └─ Root modal → Optional child modal
 │  │
 │  ├─ UInventoryWidget (IInventoryWidgetInterface)
 │  │  ├─ Contains: UItemGridWidget
@@ -578,7 +580,7 @@ UInterface (Unreal Base)
 │  └─ Notification processing
 │
 └─ Widget Interfaces (multiple for each widget type)
-   ├─ IMounteaInventorySystemBaseWidgetInterface
+   ├─ IMounteaInventorySystemWrapperWidgetInterface
    ├─ IMounteaInventoryWidgetInterface
    ├─ IMounteaInventoryItemSlotWidgetInterface
    ├─ IMounteaInventoryItemWidgetInterface
@@ -920,16 +922,10 @@ Player → Opens Loot/Vendor Interface
 
 ### 5.3 Widget Interfaces
 
-#### IMounteaInventorySystemBaseWidgetInterface
-**Purpose:** Top-level UI wrapper
-**Implementers:** UInventoryWrapperWidget
+#### IMounteaInventorySystemWrapperWidgetInterface
+`WBP_V3_Wrapper` hosts screens and modal windows for one local player. It manages child widgets, tracks which panels are visible, registers their state tags with the Shared HUD and routes input to the appropriate widget.
 
-**Responsibilities:**
-- Initialize all child widgets
-- Handle widget lifecycle
-- Manage input mode
-- Toggle visibility
-- Coordinate multiple panels
+The local Player Controller or Pawn handles input mode changes. See [UI Input and the Shared HUD](UserInterface/UIInput.md#bind-the-local-player) for the Blueprint setup.
 
 ---
 

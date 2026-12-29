@@ -79,7 +79,9 @@ Make sure that:
 - Inventory UI can be previewed
 - Equipment slots are visible
 
-If this works, your setup is correct.
+For a quick input check, open your assigned **Global UI Config** and inspect **Wrapper → Interactive Widget States**. The V3 example includes Inventory, Crafting and Modal. If you created your own asset, use **Setup Default Interactive Widget States** to add the built-in entries.
+
+Next, [bind the local player to the Shared HUD](../UserInterface/UIInput.md#bind-the-local-player) so a standalone window can request UI input even when Inventory is closed.
 
 <!--
 <div class="card next-steps">
